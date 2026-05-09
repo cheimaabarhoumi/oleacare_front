@@ -1,0 +1,131 @@
+<div class="farmer-dashboard">
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+
+
+
+ 
+
+ 
+
+
+  <!-- Direct Analytics Section -->
+  <mat-card class="section-card" *ngIf="!loading && terrains.length > 0">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>analytics</mat-icon>
+        Analyses Directes
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="terrain-selector-row">
+        <mat-form-field appearance="outline" class="terrain-selector-field">
+          <mat-label>Choisir un terrain</mat-label>
+          <mat-select [value]="selectedTerrainId" (selectionChange)="onTerrainSelected($event.value)">
+            <mat-option *ngFor="let terrain of terrains" [value]="terrain._id || terrain.id">
+              {{ terrain.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="selected-terrain-caption" *ngIf="selectedTerrainId">
+          <mat-icon>place</mat-icon>
+          <span>{{ getSelectedTerrainName() }}</span>
+          <small *ngIf="getLatestSensorTimestamp()">MAJ {{ getLatestSensorTimestamp() | date:'short' }}</small>
+        </div>
+      </div>
+
+      <div *ngIf="loadingTerrainStats" class="inline-loading">
+        <mat-spinner diameter="30"></mat-spinner>
+        <span>Chargement des données terrain...</span>
+      </div>
+
+      <ng-container *ngIf="!loadingTerrainStats && selectedTerrainId">
+        <div class="sensor-kpi-grid">
+          <div class="sensor-kpi-card">
+            <div class="sensor-kpi-label">Température</div>
+            <div class="sensor-kpi-value">{{ getLatestSensorValue('temperature') ?? '—' }}<small>°C</small></div>
+          </div>
+          <div class="sensor-kpi-card">
+            <div class="sensor-kpi-label">Humidité air</div>
+            <div class="sensor-kpi-value">{{ getLatestSensorValue('humidity_air') ?? '—' }}<small>%</small></div>
+          </div>
+          <div class="sensor-kpi-card">
+            <div class="sensor-kpi-label">Humidité sol</div>
+            <div class="sensor-kpi-value">{{ getLatestSensorValue('soil_moisture') ?? '—' }}<small>%</small></div>
+          </div>
+          <div class="sensor-kpi-card">
+            <div class="sensor-kpi-label">Lumière</div>
+            <div class="sensor-kpi-value">{{ getLatestSensorValue('light') ?? '—' }}<small>lux</small></div>
+          </div>
+        </div>
+
+        <mat-card class="sensor-history-card" *ngIf="sensorHistoryChartConfig">
+          <mat-card-header>
+            <mat-card-title>Real-time Sensor Data</mat-card-title>
+            <mat-card-subtitle>Sensor History — Last 7 Days</mat-card-subtitle>
+          </mat-card-header>
+          <div class="sensor-demo-badge" *ngIf="sensorChartDemoMode">
+            Données capteurs indisponibles — affichage en mode démo
+          </div>
+          <mat-card-content>
+            <canvas
+              baseChart
+              [data]="sensorHistoryChartConfig.data"
+              [options]="sensorHistoryChartConfig.options"
+              [type]="sensorHistoryChartConfig.type">
+            </canvas>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-accordion class="sensor-accordion" *ngIf="temperatureChartConfig || humidityChartConfig || soilMoistureChartConfig" multi>
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Temperature</mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="accordion-chart-wrapper">
+              <canvas *ngIf="temperatureChartConfig" baseChart [data]="temperatureChartConfig.data" [options]="temperatureChartConfig.options" [type]="temperatureChartConfig.type"></canvas>
+            </div>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Humidity</mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="accordion-chart-wrapper">
+              <canvas *ngIf="humidityChartConfig" baseChart [data]="humidityChartConfig.data" [options]="humidityChartConfig.options" [type]="humidityChartConfig.type"></canvas>
+            </div>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Soil Moisture</mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="accordion-chart-wrapper">
+              <canvas *ngIf="soilMoistureChartConfig" baseChart [data]="soilMoistureChartConfig.data" [options]="soilMoistureChartConfig.options" [type]="soilMoistureChartConfig.type"></canvas>
+            </div>
+          </mat-expansion-panel>
+        </mat-accordion>
+
+        <div class="history-analytics-block">
+          <h3>Prediction History & Charts</h3>
+          <app-prediction-history [terrainId]="selectedTerrainId"></app-prediction-history>
+        </div>
+      </ng-container>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Empty State -->
+  <mat-card class="section-card" *ngIf="!loading && terrains.length === 0">
+    <div class="empty-state">
+      <mat-icon>landscape</mat-icon>
+      <p>Vous n''avez pas encore créé de terrain.</p>
+      <p class="empty-subtitle">Commencez par ajouter votre premier terrain pour accéder aux analyses et prédictions.</p>
+      <button mat-raised-button color="primary" (click)="openCreateTerrainDialog()">
+        <mat-icon>add</mat-icon>
+        Créer un Terrain
+      </button>
+    </div>
+  </mat-card>
+</div>

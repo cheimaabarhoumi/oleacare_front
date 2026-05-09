@@ -1,0 +1,113 @@
+<div class="farmer-overview">
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-card">
+      <div class="header-top">
+        <h1>Mes Terrains</h1>
+        <button mat-raised-button color="primary" (click)="openCreateTerrainDialog()">
+          <mat-icon>add</mat-icon>
+          Nouveau Terrain
+        </button>
+      </div>
+      <p class="subtitle">Gérez et consultez tous vos terrains cultivés.</p>
+    </div>
+  </div>
+
+  <!-- Error Card -->
+  <mat-card *ngIf="error" class="error-card">
+    <mat-card-content>
+      <mat-icon>error</mat-icon>
+      {{ error }}
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Assigned Kits Section -->
+  <mat-card class="kits-card" *ngIf="!loading">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>router</mat-icon>
+        Mes kits affectés
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="kits-grid" *ngIf="kits.length > 0; else noKitsState">
+        <div class="kit-item" *ngFor="let kit of kits">
+          <div class="kit-head">
+            <strong>{{ kit.kitId }}</strong>
+            <span class="status-badge" [ngClass]="getKitStatusClass(kit.status)">
+              {{ getKitStatusLabel(kit.status) }}
+            </span>
+          </div>
+
+          <div class="kit-meta">
+            <div><span>Terrain:</span> {{ getKitTerrainName(kit) }}</div>
+            <div><span>Batterie:</span> {{ kit.batteryPercent ?? 0 }}%</div>
+            <div><span>Signal:</span> {{ kit.signalStrength ?? 'N/A' }}</div>
+            <div><span>Dernière activité:</span> {{ (kit.lastSeen || kit.lastUpdate || kit.createdAt) ? ((kit.lastSeen || kit.lastUpdate || kit.createdAt) | date:'short') : 'N/A' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noKitsState>
+        <div class="kits-empty">Aucun kit affecté pour le moment.</div>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Terrains Grid -->
+  <div class="terrains-container" *ngIf="!loading">
+    <div class="terrains-grid" *ngIf="terrains.length > 0; else emptyState">
+      <mat-card class="terrain-card" *ngFor="let terrain of terrains">
+        <mat-card-content>
+          <div class="terrain-header">
+            <p class="terrain-name">{{ terrain.name }}</p>
+            <p class="terrain-variety" *ngIf="terrain.variety">{{ terrain.variety }}</p>
+          </div>
+
+          <div class="terrain-info">
+            <div class="info-item">
+              <mat-icon>landscape</mat-icon>
+              <span>{{ getTerrainArea(terrain) }} ha</span>
+            </div>
+            <div class="info-item">
+              <mat-icon>location_on</mat-icon>
+              <span>{{ getTerrainLocation(terrain) }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+   
+          <button mat-raised-button color="primary" (click)="navigateToPredictions(terrain._id)">
+            <mat-icon>psychology</mat-icon>
+            Generate Prediction
+          </button>
+          <button mat-icon-button matTooltip="Modifier" (click)="openEditTerrainDialog(terrain)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button matTooltip="Supprimer" (click)="deleteTerrain(terrain._id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- Empty State -->
+    <ng-template #emptyState>
+      <div class="section-card">
+        <div class="empty-state">
+          <mat-icon>landscape</mat-icon>
+          <p>Vous n'avez pas encore créé de terrain.</p>
+          <p class="empty-subtitle">Commencez par ajouter votre premier terrain pour accéder aux analyses et prédictions.</p>
+          <button mat-raised-button color="primary" (click)="openCreateTerrainDialog()">
+            <mat-icon>add</mat-icon>
+            Créer un Terrain
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+</div>

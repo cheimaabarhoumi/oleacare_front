@@ -1,0 +1,593 @@
+// ===== COLOR PALETTE =====
+$color-white: #ffffff;
+$color-near-white: #f7f8f5;
+$color-dark-text: #2c2c2c;
+$color-muted-text: #6b7280;
+$color-border: #e8ede5;
+$color-olive: #7d9b6b;
+$color-light-shadow: rgba(0, 0, 0, 0.07);
+$color-hover-shadow: rgba(0, 0, 0, 0.11);
+
+.farmer-dashboard {
+  padding: 32px;
+  background-color: $color-near-white;
+  min-height: 100vh;
+
+  mat-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+  }
+
+  // ===== HEADER SECTION =====
+  .header-section {
+    margin-bottom: 32px;
+
+    .header-card {
+      background: $color-white;
+      padding: 24px 32px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px $color-light-shadow;
+      border: none;
+
+      h1 {
+        font-size: 22px;
+        font-weight: 700;
+        color: $color-dark-text;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.3px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        color: $color-muted-text;
+        margin: 0;
+        font-weight: 500;
+      }
+    }
+  }
+
+  // ===== KPI ROW =====
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+
+    .kpi-card {
+      background: $color-white;
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px $color-light-shadow;
+      border: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px $color-hover-shadow;
+      }
+
+      mat-card-content {
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .kpi-label {
+        font-size: 12px;
+        color: $color-muted-text;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0;
+      }
+
+      .kpi-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: $color-olive;
+        margin: 0;
+        line-height: 1;
+      }
+    }
+  }
+
+  // ===== ERROR CARD =====
+  .error-card {
+    background: #fef3f2;
+    border-left: 4px solid #f87171;
+    margin-bottom: 32px;
+    border-radius: 12px;
+
+    mat-card-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #dc2626;
+      font-weight: 500;
+
+      mat-icon {
+        color: #f87171;
+      }
+    }
+  }
+
+  // ===== HIGHLIGHT CARD (Best Harvest) =====
+  .highlight-card {
+    background: linear-gradient(135deg, #fafafa 0%, #f5f9f7 100%);
+    border-left: 4px solid $color-olive;
+    margin-bottom: 32px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px $color-light-shadow;
+
+    mat-card-content {
+      padding: 20px 24px;
+
+      h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: $color-dark-text;
+        margin: 0 0 12px 0;
+      }
+
+      p {
+        font-size: 14px;
+        color: $color-muted-text;
+        margin: 8px 0;
+        line-height: 1.5;
+
+        strong {
+          color: $color-dark-text;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
+  // ===== CHARTS ROW =====
+  .charts-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+
+    .chart-card {
+      background: $color-white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px $color-light-shadow;
+      border: none;
+      overflow: hidden;
+
+      mat-card-header {
+        background: #fafafa;
+        padding: 16px 20px;
+        border-bottom: 1px solid $color-border;
+
+        mat-card-title {
+          font-size: 14px;
+          font-weight: 600;
+          color: $color-dark-text;
+          margin: 0;
+        }
+      }
+
+      mat-card-content {
+        padding: 20px;
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        canvas {
+          max-width: 100%;
+          height: auto;
+        }
+      }
+    }
+  }
+
+  // ===== SECTION CARD (Terrains List) =====
+  .section-card {
+    background: $color-white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px $color-light-shadow;
+    border: none;
+    margin-bottom: 32px;
+    overflow: hidden;
+
+    mat-card-header {
+      background: #fafafa;
+      padding: 20px 24px;
+      border-bottom: 1px solid $color-border;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      mat-card-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        color: $color-dark-text;
+        margin: 0;
+
+        mat-icon {
+          color: $color-olive;
+          font-size: 20px;
+        }
+      }
+    }
+
+    .terrain-selector-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+
+      .terrain-selector-field {
+        min-width: 280px;
+      }
+
+      .selected-terrain-caption {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: $color-muted-text;
+        font-weight: 600;
+
+        small {
+          font-weight: 500;
+          color: #9ca3af;
+        }
+      }
+    }
+
+    .inline-loading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: $color-muted-text;
+      padding: 8px 0 16px;
+    }
+
+    .sensor-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sensor-kpi-card {
+      border: 1px solid #e6eee0;
+      background: linear-gradient(135deg, #f8fbf5 0%, #ffffff 100%);
+      border-radius: 12px;
+      padding: 14px 16px;
+
+      .sensor-kpi-label {
+        color: $color-muted-text;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .sensor-kpi-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: $color-dark-text;
+        line-height: 1;
+
+        small {
+          margin-left: 4px;
+          font-size: 12px;
+          color: $color-muted-text;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .realtime-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+
+      .mini-chart-card {
+        border: 1px solid #ecf0e8;
+        border-radius: 12px;
+
+        mat-card-header {
+          padding: 12px 14px;
+          background: #f9fbf7;
+          border-bottom: 1px solid #ecf0e8;
+
+          mat-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0;
+          }
+        }
+
+        mat-card-content {
+          height: 220px;
+          padding: 12px;
+        }
+      }
+    }
+
+    .sensor-history-card {
+      border: 1px solid #ecf0e8;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      overflow: hidden;
+
+      .sensor-demo-badge {
+        margin: 10px 14px 0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      mat-card-header {
+        padding: 16px 18px 8px;
+        background: #f9fbf7;
+        border-bottom: 1px solid #ecf0e8;
+
+        mat-card-title {
+          font-size: 18px;
+          font-weight: 700;
+          margin-bottom: 4px;
+        }
+
+        mat-card-subtitle {
+          color: $color-muted-text;
+          font-size: 13px;
+          margin: 0;
+        }
+      }
+
+      mat-card-content {
+        height: 360px;
+        padding: 14px;
+      }
+    }
+
+    .sensor-accordion {
+      margin-bottom: 18px;
+
+      .mat-expansion-panel {
+        border: 1px solid #ecf0e8;
+        border-radius: 10px !important;
+        box-shadow: none;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+
+      .mat-expansion-panel-header {
+        background: #ffffff;
+        min-height: 56px;
+      }
+
+      .mat-expansion-panel-header-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: $color-dark-text;
+      }
+
+      .accordion-chart-wrapper {
+        height: 260px;
+        padding: 8px 4px 10px;
+      }
+    }
+
+    .history-analytics-block {
+      margin-top: 4px;
+
+      h3 {
+        margin: 0 0 14px;
+        font-size: 16px;
+        font-weight: 700;
+        color: $color-dark-text;
+      }
+    }
+
+    mat-card-content {
+      padding: 24px;
+
+      &.terrains-content {
+        padding: 0;
+
+        .terrains-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+          gap: 20px;
+          padding: 20px;
+
+          .terrain-card {
+            background: $color-white;
+            border-radius: 12px;
+            border-top: 3px solid $color-olive;
+            box-shadow: 0 2px 8px $color-light-shadow;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: none;
+            padding: 16px 20px;
+
+            &:hover {
+              transform: translateY(-2px);
+              box-shadow: 0 4px 16px $color-hover-shadow;
+            }
+
+            mat-card-content {
+              padding: 0;
+              margin-bottom: 16px;
+
+              .terrain-header {
+                margin-bottom: 12px;
+
+                .terrain-name {
+                  font-size: 16px;
+                  font-weight: 700;
+                  color: $color-dark-text;
+                  margin: 0;
+                }
+
+                .terrain-variety {
+                  font-size: 12px;
+                  color: $color-muted-text;
+                  margin: 4px 0 0 0;
+                  font-weight: 500;
+                }
+              }
+
+              .terrain-info {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                .info-item {
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  font-size: 13px;
+                  color: $color-muted-text;
+
+                  mat-icon {
+                    font-size: 16px;
+                    width: 16px;
+                    height: 16px;
+                    color: $color-olive;
+                  }
+
+                  span {
+                    font-weight: 500;
+                  }
+                }
+              }
+            }
+
+            mat-card-actions {
+              padding: 0;
+              display: flex;
+              gap: 8px;
+              justify-content: flex-start;
+
+              button {
+                margin: 0;
+                font-size: 12px;
+
+                mat-icon {
+                  margin-right: 4px;
+                  font-size: 16px;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Empty state
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, #fafafa 0%, #f5f9f7 100%);
+
+      mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        color: $color-border;
+        margin-bottom: 16px;
+      }
+
+      p {
+        font-size: 14px;
+        color: $color-muted-text;
+        margin: 0 0 20px 0;
+        max-width: 400px;
+
+        &.empty-subtitle {
+          font-size: 12px;
+          margin-bottom: 20px;
+        }
+      }
+
+      button {
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          margin-right: 8px;
+        }
+      }
+    }
+  }
+
+  // ===== RESPONSIVE =====
+  @media (max-width: 1200px) {
+    .charts-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    padding: 16px;
+
+    .header-section {
+      margin-bottom: 16px;
+
+      .header-card {
+        padding: 16px;
+
+        h1 {
+          font-size: 18px;
+        }
+
+        .subtitle {
+          font-size: 12px;
+        }
+      }
+    }
+
+    .kpi-row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-card {
+      margin-bottom: 16px;
+
+      .terrain-selector-row {
+        .terrain-selector-field {
+          width: 100%;
+          min-width: 100%;
+        }
+      }
+
+      mat-card-content.terrains-content {
+        padding: 0;
+
+        .terrains-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+          padding: 12px;
+        }
+      }
+    }
+  }
+}

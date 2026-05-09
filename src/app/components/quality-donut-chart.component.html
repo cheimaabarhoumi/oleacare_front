@@ -1,0 +1,17 @@
+<div class="chart-card">
+  <h3 class="chart-title">Quality Distribution</h3>
+  <div class="chart-wrapper">
+    <div class="chart-container">
+      <canvas 
+        baseChart 
+        [type]="'doughnut'"
+        [data]="chartConfig.data"
+        [options]="chartConfig.options">
+      </canvas>
+      <div class="score-overlay">
+        <div class="score-label">Quality Score</div>
+        <div class="score-value">{{ qualityScore }}%</div>
+      </div>
+    </div>
+  </div>
+</div>

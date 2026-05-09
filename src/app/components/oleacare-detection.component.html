@@ -1,0 +1,130 @@
+<div class="oleacare-detection-page">
+  <div class="page-header">
+    <h1>OleaCare — Analyse Olive</h1>
+    <p>Détection visuelle et prédiction qualité/rendement dans une interface unifiée.</p>
+    <div class="status-chip" [class.connected]="apiConnected" [class.disconnected]="!apiConnected">
+      {{ apiConnected ? 'API ML connectée' : 'API ML indisponible' }}
+    </div>
+  </div>
+
+  <div class="layout-grid">
+    <section class="panel control-panel">
+      <h2>Entrées</h2>
+
+      <div class="field-group">
+        <label>Image</label>
+        <input type="file" accept="image/*" (change)="onFileSelected($event)" [disabled]="loading">
+        <small>Formats supportés: JPG, PNG, BMP.</small>
+      </div>
+
+      <div class="preview-wrapper" *ngIf="previewUrl">
+        <img [src]="previewUrl" alt="Prévisualisation image">
+      </div>
+
+      <h3>Capteurs environnementaux</h3>
+      <div class="sensor-grid">
+        <div class="sensor-field">
+          <label>Température (°C)</label>
+          <input type="number" [(ngModel)]="sensorData.temperature" step="0.1" [disabled]="loading">
+        </div>
+
+        <div class="sensor-field">
+          <label>Humidité (%)</label>
+          <input type="number" [(ngModel)]="sensorData.humidity" step="0.1" min="0" max="100" [disabled]="loading">
+        </div>
+
+        <div class="sensor-field">
+          <label>Humidité sol (%)</label>
+          <input type="number" [(ngModel)]="sensorData.soil_moisture" step="0.1" min="0" max="100" [disabled]="loading">
+        </div>
+
+        <div class="sensor-field">
+          <label>Lumière (lux)</label>
+          <input type="number" [(ngModel)]="sensorData.light" step="1" [disabled]="loading">
+        </div>
+
+        <div class="sensor-field full-row">
+          <label>Surface terrain (hectares)</label>
+          <input type="number" [(ngModel)]="sensorData.terrain_hectares" step="0.1" [disabled]="loading">
+        </div>
+      </div>
+
+      <div class="action-group">
+        <button mat-stroked-button color="primary" (click)="predictSensors()" [disabled]="loading || !apiConnected">
+          Prédire (capteurs)
+        </button>
+        <button mat-stroked-button color="accent" (click)="detectImage()" [disabled]="loading || !selectedFile || !apiConnected">
+          Détecter (image)
+        </button>
+        <button mat-raised-button color="primary" (click)="predictAndDetect()" [disabled]="loading || !selectedFile || !apiConnected">
+          Détecter + Prédire
+        </button>
+      </div>
+
+      <div class="info-banner" *ngIf="uiMessage" [class.error]="uiMessageType === 'error'">
+        {{ uiMessage }}
+      </div>
+    </section>
+
+    <section class="panel result-panel">
+      <h2>Résultats</h2>
+
+      <div class="empty-state" *ngIf="!predictionResult && !summary && !loading">
+        Lancez une analyse pour afficher les résultats.
+      </div>
+
+      <div class="prediction-grid" *ngIf="predictionResult">
+        <article class="metric-card">
+          <span>Score qualité</span>
+          <strong>{{ (predictionResult.quality_score ?? predictionResult.quality ?? 0) | number:'1.1-1' }}</strong>
+        </article>
+        <article class="metric-card">
+          <span>Rendement huile</span>
+          <strong>{{ (predictionResult.total_oil_liters ?? predictionResult.quantity ?? 0) | number:'1.1-1' }} L</strong>
+        </article>
+        <article class="metric-card">
+          <span>Confiance</span>
+          <strong>{{ predictionResult.confidence ?? 0 }}%</strong>
+        </article>
+      </div>
+
+      <div class="detection-summary" *ngIf="summary">
+        <div class="summary-row">
+          <span>Total détecté</span>
+          <strong>{{ summary.total }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Confiance moyenne</span>
+          <strong>{{ (summary.avgConfidence * 100) | number:'1.0-0' }}%</strong>
+        </div>
+        <div class="summary-row">
+          <span>Couleur dominante</span>
+          <strong>{{ summary.dominantColor || 'N/A' }}</strong>
+        </div>
+      </div>
+
+      <div class="distribution" *ngIf="summary">
+        <div class="dist-line">
+          <label>Bonne qualité</label>
+          <mat-progress-bar mode="determinate" [value]="summary.goodPercent"></mat-progress-bar>
+          <span>{{ summary.good }}</span>
+        </div>
+        <div class="dist-line">
+          <label>Qualité moyenne</label>
+          <mat-progress-bar mode="determinate" [value]="summary.mediumPercent"></mat-progress-bar>
+          <span>{{ summary.medium }}</span>
+        </div>
+        <div class="dist-line">
+          <label>Faible qualité</label>
+          <mat-progress-bar mode="determinate" [value]="summary.badPercent"></mat-progress-bar>
+          <span>{{ summary.bad }}</span>
+        </div>
+        <div class="dist-line">
+          <label>Endommagée</label>
+          <mat-progress-bar mode="determinate" [value]="summary.damagedPercent"></mat-progress-bar>
+          <span>{{ summary.damaged }}</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

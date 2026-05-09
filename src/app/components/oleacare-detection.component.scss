@@ -1,0 +1,260 @@
+.oleacare-detection-page {
+  padding: 24px;
+  background: #f7f8f5;
+}
+
+.page-header {
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: #6b7280;
+  }
+}
+
+.status-chip {
+  margin-top: 12px;
+  display: inline-flex;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.connected {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  &.disconnected {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+}
+
+.layout-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 18px;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px;
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  h3 {
+    margin: 14px 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #374151;
+  }
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  input[type='file'] {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px;
+    background: #fff;
+  }
+
+  small {
+    color: #6b7280;
+    font-size: 12px;
+  }
+}
+
+.preview-wrapper {
+  margin-top: 12px;
+
+  img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+  }
+}
+
+.sensor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sensor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    font-size: 12px;
+    color: #4b5563;
+    font-weight: 600;
+  }
+
+  input {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  &.full-row {
+    grid-column: 1 / -1;
+  }
+}
+
+.action-group {
+  margin-top: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.info-banner {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ecfdf3;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 600;
+
+  &.error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+}
+
+.empty-state {
+  border: 1px dashed #d1d5db;
+  border-radius: 10px;
+  padding: 22px;
+  color: #6b7280;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.prediction-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.metric-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
+
+  span {
+    display: block;
+    color: #6b7280;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  strong {
+    font-size: 20px;
+    color: #111827;
+    font-weight: 700;
+  }
+}
+
+.detection-summary {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    span {
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    strong {
+      color: #111827;
+    }
+  }
+}
+
+.distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .dist-line {
+    display: grid;
+    grid-template-columns: 130px 1fr 36px;
+    align-items: center;
+    gap: 10px;
+
+    label {
+      font-size: 12px;
+      color: #4b5563;
+      font-weight: 600;
+    }
+
+    span {
+      text-align: right;
+      font-size: 12px;
+      color: #374151;
+      font-weight: 700;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .oleacare-detection-page {
+    padding: 14px;
+  }
+
+  .sensor-grid,
+  .prediction-grid {
+    grid-template-columns: 1fr;
+  }
+}

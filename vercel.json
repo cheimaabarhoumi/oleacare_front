@@ -1,0 +1,8 @@
+{
+  "buildCommand": "ng build --configuration production",
+  "outputDirectory": "dist/oleacare-frontend",
+  "env": {
+    "BACKEND_API_URL": "@backend_api_url_prod",
+    "ML_SERVICE_URL": "@ml_service_url_prod"
+  }
+}

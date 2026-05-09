@@ -1,0 +1,290 @@
+<div class="predictions-container">
+  <div class="predictions-header">
+    <div class="header-left">
+      <button mat-icon-button routerLink="/farmer" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h2 class="header-title">Prediction History</h2>
+    </div>
+    <mat-chip-set aria-label="API Status" class="api-status">
+      <mat-chip [highlighted]="apiConnected" class="status-chip">
+        <mat-icon matChipAvatar *ngIf="apiConnected" class="status-icon-connected">check_circle</mat-icon>
+        <mat-icon matChipAvatar *ngIf="!apiConnected" class="status-icon-offline">error</mat-icon>
+        {{ apiConnected ? 'ML API Connected' : 'ML API Offline' }}
+      </mat-chip>
+    </mat-chip-set>
+  </div>
+
+  <mat-progress-bar *ngIf="loading || mlLoading" mode="indeterminate"></mat-progress-bar>
+
+  <div class="content">
+    <!-- Tabs -->
+    <mat-tab-group>
+      <!-- Tab 1: Live Prediction (ML) -->
+      <mat-tab label="🔍 Predict Live (ML)" *ngIf="apiConnected">
+        <div class="tab-content">
+          <div class="prediction-layout">
+            <!-- LEFT COLUMN: Upload & Inputs (60%) -->
+            <div class="prediction-left">
+              <div class="form-card">
+                <h3 class="form-title">Upload & Sensor Data</h3>
+                
+                <!-- Image Upload -->
+                <div class="form-section">
+                  <label class="form-label">📸 Image</label>
+                  <div class="upload-area">
+                    <input type="file" 
+                           accept="image/*" 
+                           (change)="onImageSelected($event)"
+                           #imageInput
+                           hidden>
+                    <div (click)="imageInput.click()" class="upload-box">
+                      <mat-icon>cloud_upload</mat-icon>
+                      <p>Click or drag to upload</p>
+                      <small>JPG, PNG (Max 10MB)</small>
+                    </div>
+                  </div>
+
+                  <!-- Image Preview -->
+                  <div *ngIf="imagePreview" class="image-preview-wrapper">
+                    <img [src]="imagePreview" alt="Preview" class="img-preview">
+                    <button mat-icon-button (click)="selectedImage = null; imagePreview = null" 
+                            class="remove-image" title="Remove">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Sensor Data Grid -->
+                <div class="form-section">
+                  <label class="form-label">📊 Sensor Data</label>
+                  <div class="sensor-grid">
+                    <div class="sensor-input">
+                      <label>Temperature (°C)</label>
+                      <input type="number" 
+                             [(ngModel)]="sensorData.temperature"
+                             step="0.1"
+                             placeholder="0">
+                    </div>
+
+                    <div class="sensor-input">
+                      <label>Humidity (%)</label>
+                      <input type="number" 
+                             [(ngModel)]="sensorData.humidity"
+                             step="0.1"
+                             placeholder="0">
+                    </div>
+
+                    <div class="sensor-input">
+                      <label>Soil Moisture (%)</label>
+                      <input type="number" 
+                             [(ngModel)]="sensorData.soil_moisture"
+                             step="0.1"
+                             placeholder="0">
+                    </div>
+
+                    <div class="sensor-input">
+                      <label>Light (lux)</label>
+                      <input type="number" 
+                             [(ngModel)]="sensorData.light"
+                             step="1"
+                             placeholder="0">
+                    </div>
+
+                    <div class="sensor-input">
+                      <label>Terrain (hectares)</label>
+                      <input type="number" 
+                             [(ngModel)]="sensorData.terrain_hectares"
+                             step="0.1"
+                             placeholder="0">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                  <button mat-raised-button 
+                          color="primary" 
+                          (click)="predictAndDetect()"
+                          [disabled]="mlLoading || !selectedImage"
+                          class="action-btn">
+                    <mat-icon>stars</mat-icon>
+                    Detect + Predict
+                  </button>
+                  <button mat-raised-button 
+                          color="accent" 
+                          (click)="detectImageOnly()"
+                          [disabled]="mlLoading || !selectedImage"
+                          class="action-btn">
+                    <mat-icon>visibility</mat-icon>
+                    Detect
+                  </button>
+                  <button mat-raised-button 
+                          (click)="predictSensorsOnly()"
+                          [disabled]="mlLoading"
+                          class="action-btn">
+                    <mat-icon>sensors</mat-icon>
+                    Predict
+                  </button>
+                  <button mat-raised-button 
+                          (click)="clearResults()"
+                          [disabled]="mlLoading"
+                          class="action-btn">
+                    <mat-icon>clear</mat-icon>
+                    Clear
+                  </button>
+                </div>
+
+                <!-- Error Message -->
+                <div *ngIf="mlError" class="error-message">
+                  <mat-icon>error</mat-icon> 
+                  <span>{{ mlError }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Results & Chart (40%) -->
+            <div class="prediction-right">
+              <!-- Loading State -->
+              <div *ngIf="mlLoading" class="empty-state">
+                <mat-spinner diameter="40"></mat-spinner>
+                <p>Processing...</p>
+              </div>
+
+              <!-- Empty State -->
+              <div *ngIf="!showMLResults && !mlLoading" class="empty-state">
+                <mat-icon>image_search</mat-icon>
+                <h4>No Results Yet</h4>
+                <p>Upload an image and click "Detect + Predict"</p>
+              </div>
+
+              <!-- Quality Donut Chart -->
+              <div *ngIf="showMLResults && !mlLoading">
+                <app-quality-donut-chart></app-quality-donut-chart>
+              </div>
+
+              <!-- Prediction Result Card -->
+              <div *ngIf="showMLResults && !mlLoading && predictionResult" class="result-card">
+                <h3 class="result-title">Prediction Result</h3>
+                <div class="result-content">
+                  <div class="result-item">
+                    <span class="result-label">Quality Grade:</span>
+                    <span class="result-value">{{ predictionResult?.quality_grade || 'N/A' }}</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Quality Score:</span>
+                    <span class="result-value">{{ predictionResult?.quality_score || 'N/A' }}/10</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Confidence:</span>
+                    <span class="result-value">{{ predictionResult?.confidence != null ? (predictionResult.confidence | number:'1.0-0') + '%' : 'N/A' }}</span>
+                  </div>
+                  <div class="result-item">
+                    <span class="result-label">Oil Yield:</span>
+                    <span class="result-value">{{ predictionResult?.total_oil_liters || 'N/A' }} L</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Detection Results -->
+              <div *ngIf="showMLResults && !mlLoading && detectionResult">
+                <app-ml-results-display 
+                  [detection]="detectionResult"
+                  [prediction]="predictionResult"
+                  [timestamp]="mlResultTimestamp">
+                </app-ml-results-display>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 2: Prediction History -->
+      <mat-tab label="📜 Historical Predictions">
+        <div class="tab-content p-4">
+          <mat-table [dataSource]="predictions" class="full-width">
+            <ng-container matColumnDef="createdAt">
+              <mat-header-cell *matHeaderCellDef>Date</mat-header-cell>
+              <mat-cell *matCellDef="let element">{{ element.createdAt | date }}</mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="quality_grade">
+              <mat-header-cell *matHeaderCellDef>Grade</mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                <mat-chip [style.background]="getQualityColor(element.quality_grade)">
+                  {{ element.quality_grade }}
+                </mat-chip>
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="maturity_index">
+              <mat-header-cell *matHeaderCellDef>Maturity</mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                {{ (element.maturity_index * 100).toFixed(1) }}%
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="quality_score">
+              <mat-header-cell *matHeaderCellDef>Score</mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                {{ element.quality_score }}/10
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="total_oil_liters">
+              <mat-header-cell *matHeaderCellDef>Oil (L)</mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                {{ element.total_oil_liters }}
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="optimal_harvest_date">
+              <mat-header-cell *matHeaderCellDef>Harvest Date</mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                {{ element.optimal_harvest_date | date }}
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="yolo_detection">
+              <mat-header-cell *matHeaderCellDef>YOLO Detection</mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                <ng-container *ngIf="element.yolo_detection; else noDetection">
+                  <div class="detection-preview">
+                    <span><strong>{{ element.yolo_detection.total_detected }}</strong> olives</span><br>
+                    <span class="subtle">Conf: {{ getDetectionConfidence(element.yolo_detection) | number:'1.0-0' }}%</span><br>
+                    <span class="subtle">Color: {{ element.yolo_detection.dominant_color }}</span>
+                  </div>
+                </ng-container>
+                <ng-template #noDetection>
+                  <span class="empty-dash">—</span>
+                </ng-template>
+              </mat-cell>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <mat-header-cell *matHeaderCellDef>Actions</mat-header-cell>
+              <mat-cell *matCellDef="let element">
+                <button
+                  mat-icon-button
+                  color="primary"
+                  matTooltip="Voir les détails"
+                  (click)="$event.stopPropagation(); openPredictionDetails(element)">
+                  <mat-icon>visibility</mat-icon>
+                </button>
+              </mat-cell>
+            </ng-container>
+
+            <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+            <mat-row
+              *matRowDef="let row; columns: displayedColumns;"
+              class="history-row"
+              (click)="openPredictionDetails(row)"></mat-row>
+          </mat-table>
+
+          <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons (page)="onPageChange($event)">
+          </mat-paginator>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

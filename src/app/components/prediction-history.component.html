@@ -1,0 +1,113 @@
+<div class="prediction-history-container">
+  <!-- Statistics Cards -->
+  <div class="statistics-grid" *ngIf="statistics.totalPredictions > 0">
+    <div class="stat-card">
+     
+      <div class="stat-content">
+        <div class="stat-label">Prédictions totales</div>
+        <div class="stat-value">{{ statistics.totalPredictions }}</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+  
+      <div class="stat-content">
+        <div class="stat-label">Score qualité moyen</div>
+        <div class="stat-value">{{ statistics.averageQualityScore | number:'1.1-1' }}/10</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+   
+      <div class="stat-content">
+        <div class="stat-label">Maturité moyenne</div>
+        <div class="stat-value">{{ (statistics.averageMaturityIndex * 100) | number:'1.0-0' }}%</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+  
+      <div class="stat-content">
+        <div class="stat-label">Rendement huile moyen</div>
+        <div class="stat-value">{{ statistics.averageOilYield | number:'1.1-1' }}L</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+    
+      <div class="stat-content">
+        <div class="stat-label">Confiance moyenne</div>
+        <div class="stat-value">{{ statistics.averageConfidence | number:'1.0-0' }}%</div>
+      </div>
+    </div>
+
+    <div class="stat-card">
+    
+      <div class="stat-content">
+        <div class="stat-label">Date récolte optimale</div>
+        <div class="stat-value">{{ formatDate(statistics.bestHarvestDate) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trend Charts -->
+  <div class="charts-grid" *ngIf="statistics.totalPredictions > 1">
+    <div class="chart-card">
+      <canvas *ngIf="qualityScoreTrendChart" baseChart [data]="qualityScoreTrendChart.data" [options]="qualityScoreTrendChart.options" type="line"></canvas>
+    </div>
+    <div class="chart-card">
+      <canvas *ngIf="oilYieldTrendChart" baseChart [data]="oilYieldTrendChart.data" [options]="oilYieldTrendChart.options" type="line"></canvas>
+    </div>
+  </div>
+
+  <div class="charts-grid" *ngIf="statistics.totalPredictions > 1">
+    <div class="chart-card">
+      <canvas *ngIf="confidenceTrendChart" baseChart [data]="confidenceTrendChart.data" [options]="confidenceTrendChart.options" type="line"></canvas>
+    </div>
+    <div class="chart-card">
+      <canvas *ngIf="qualityDistributionChart" baseChart [data]="qualityDistributionChart.data" [options]="qualityDistributionChart.options" type="doughnut"></canvas>
+    </div>
+  </div>
+
+  <!-- Quality Distribution (Text) -->
+  <div class="quality-distribution" *ngIf="statistics.qualityDistribution | keyvalue as dist">
+    <div class="distribution-title">Répartition des qualités</div>
+    <div class="distribution-bars">
+      <div class="distribution-item" *ngFor="let item of dist">
+        <div class="distribution-label">{{ getQualityLabel($any(item.key)) }}</div>
+        <div class="distribution-bar-container">
+          <div class="distribution-bar" 
+               [style.width.%]="($any(item.value) / statistics.totalPredictions) * 100"
+               [style.backgroundColor]="getQualityColor($any(item.key))">
+          </div>
+        </div>
+        <div class="distribution-value">{{ $any(item.value) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Predictions Timeline -->
+  <div class="predictions-timeline" *ngIf="statistics.recentPredictions && statistics.recentPredictions.length > 0">
+    <div class="timeline-title">Dernières prédictions</div>
+    <div class="timeline-container">
+      <div class="timeline-item" *ngFor="let pred of statistics.recentPredictions; let i = index">
+        <div class="timeline-marker" [style.backgroundColor]="getQualityColor(pred.quality_grade)"></div>
+        <div class="timeline-content">
+          <div class="timeline-date">{{ formatDate(pred.createdAt) }}</div>
+          <div class="timeline-details">
+            <span class="quality-badge" [style.backgroundColor]="getQualityColor(pred.quality_grade)">
+              {{ getQualityLabel(pred.quality_grade) }}
+            </span>
+            <span class="score-badge">Score: {{ pred.quality_score }}/10</span>
+            <span class="confidence-badge" [style.backgroundColor]="getConfidenceColor(pred.confidence)">
+              {{ getConfidenceLevel(pred.confidence) }} ({{ pred.confidence }}%)
+            </span>
+            <span class="yield-info">Rendement: {{ pred.total_oil_liters }}L</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</div>

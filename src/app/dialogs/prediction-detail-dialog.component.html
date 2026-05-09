@@ -1,0 +1,161 @@
+<div class="detail-dialog">
+  <div class="detail-header">
+    <div>
+      <div class="eyebrow">Historique d'analyse</div>
+      <h2>Analyse enregistrée</h2>
+      <p>Consultez les données sauvegardées, la détection YOLO et l'image analysée.</p>
+    </div>
+
+    <button mat-icon-button class="close-btn" (click)="close()" aria-label="Fermer">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="detail-meta">
+    <span class="meta-pill primary">
+      <mat-icon>schedule</mat-icon>
+      {{ (prediction.analysis_timestamp || prediction.createdAt) | date:'medium' }}
+    </span>
+    <span class="meta-pill">
+      <mat-icon>psychology</mat-icon>
+      {{ modeLabel }}
+    </span>
+    <span class="meta-pill" *ngIf="prediction.quality_grade">
+      <mat-icon>grade</mat-icon>
+      {{ formatText(prediction.quality_grade) }}
+    </span>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric-card" *ngFor="let metric of heroMetrics" [attr.data-accent]="metric.accent || 'neutral'">
+      <div class="metric-label">{{ metric.label }}</div>
+      <div class="metric-value">{{ metric.value }}</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <section class="panel image-panel">
+      <div class="panel-title-row">
+        <h3>Image analysée</h3>
+        <span class="file-name" *ngIf="analyzedImage?.fileName">{{ analyzedImage?.fileName }}</span>
+      </div>
+
+      <div class="image-shell" *ngIf="hasImage; else noImage">
+        <img [src]="analyzedImage?.dataUrl || ''" alt="Image analysée" class="analysis-image">
+      </div>
+
+      <ng-template #noImage>
+        <div class="empty-panel">
+          <mat-icon>image_not_supported</mat-icon>
+          <h4>Image non disponible</h4>
+          <p>Les anciennes analyses peuvent ne pas contenir l'image enregistrée.</p>
+        </div>
+      </ng-template>
+    </section>
+
+    <section class="panel">
+      <h3>Données de prédiction</h3>
+      <div class="info-list">
+        <div class="info-row">
+          <span>Indice de maturité</span>
+          <strong>{{ formatPercent(prediction.maturity_index) }}%</strong>
+        </div>
+        <div class="info-row">
+          <span>Score qualité</span>
+          <strong>{{ formatNumber(prediction.quality_score, '1.1-1') }}/10</strong>
+        </div>
+        <div class="info-row">
+          <span>Acidité</span>
+          <strong>{{ formatNumber(prediction.acidity, '1.2-2') }}</strong>
+        </div>
+        <div class="info-row">
+          <span>Confiance</span>
+          <strong>{{ formatPercent(prediction.confidence) }}%</strong>
+        </div>
+        <div class="info-row">
+          <span>Huile totale</span>
+          <strong>{{ formatNumber(prediction.total_oil_liters, '1.1-1') }} L</strong>
+        </div>
+        <div class="info-row">
+          <span>Valeur estimée</span>
+          <strong>{{ formatNumber(prediction.oil_value_TND, '1.2-2') }} TND</strong>
+        </div>
+        <div class="info-row">
+          <span>Récolte optimale</span>
+          <strong>{{ prediction.optimal_harvest_date | date:'mediumDate' }}</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="content-grid bottom-grid">
+    <section class="panel">
+      <h3>Snapshot capteurs</h3>
+
+      <div class="sensor-grid" *ngIf="hasSensorSnapshot; else noSensors">
+        <div class="sensor-card" *ngFor="let sensor of sensorCards">
+          <div class="sensor-icon">
+            <mat-icon>{{ sensor.icon }}</mat-icon>
+          </div>
+          <div>
+            <div class="sensor-label">{{ sensor.label }}</div>
+            <div class="sensor-value">{{ sensor.value }} <small>{{ sensor.unit }}</small></div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noSensors>
+        <div class="empty-inline">Aucune donnée capteur enregistrée pour cette analyse.</div>
+      </ng-template>
+    </section>
+
+    <section class="panel detection-panel">
+      <h3>Détails détection YOLO</h3>
+
+      <div *ngIf="hasDetection; else noDetectionData">
+        <div class="detection-summary">
+          <div class="summary-pill">
+            <span>Total détecté</span>
+            <strong>{{ detection?.total_detected || 0 }}</strong>
+          </div>
+          <div class="summary-pill">
+            <span>Confiance moyenne</span>
+            <strong>{{ detectionConfidencePercent | number:'1.0-0' }}%</strong>
+          </div>
+          <div class="summary-pill">
+            <span>Couleur dominante</span>
+            <strong>{{ formatText(detection?.dominant_color) }}</strong>
+          </div>
+        </div>
+
+        <div class="quality-stat-grid">
+          <div class="quality-stat" *ngFor="let stat of qualityStats" [attr.data-tone]="stat.tone">
+            <span>{{ stat.label }}</span>
+            <strong>{{ stat.value }}</strong>
+          </div>
+        </div>
+
+        <div class="detection-list" *ngIf="detectionItems.length; else emptyDetectionItems">
+          <div class="detection-item" *ngFor="let item of detectionItems | slice:0:12">
+            <div>
+              <div class="detection-title">{{ item.color }}</div>
+              <div class="detection-subtitle">{{ item.quality }}</div>
+            </div>
+            <div class="detection-metrics">
+              <span>{{ item.confidence }}</span>
+              <small>Aire: {{ item.area }}</small>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #emptyDetectionItems>
+          <div class="empty-inline">Aucun objet détaillé enregistré.</div>
+        </ng-template>
+      </div>
+
+      <ng-template #noDetectionData>
+        <div class="empty-inline">Cette entrée historique ne contient pas de détection YOLO.</div>
+      </ng-template>
+    </section>
+  </div>
+</div>
